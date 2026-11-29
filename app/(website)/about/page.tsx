@@ -4,11 +4,6 @@ import {
   Globe,
   Compass,
   Cpu,
-  Smartphone,
-  Rocket,
-  ShieldCheck,
-  Coins,
-  BookOpen,
   Users,
   ArrowRight,
   UserCheck,
@@ -82,81 +77,6 @@ export default function AboutPage() {
         <p className="tc-editorial-block__desc">
           We cover the technology shaping our world, from artificial intelligence and machine learning, gadgets and product reviews to startups, innovation, cybersecurity, privacy, fintech, crypto, and blockchain. Through news, analysis, hands-on reviews, practical how-to guides, and easy-to-understand explainers, we explore the latest breakthroughs, emerging trends, products, and ideas that impact businesses and everyday lives.
         </p>
-
-        <div className="tc-beat-grid">
-          {/* Beat 1 */}
-          <div className="tc-beat-card tc-beat-card--ai">
-            <div className="tc-beat-card__icon-wrap">
-              <Cpu className="tc-subpage-meta__icon" />
-            </div>
-            <h3 className="tc-beat-card__title">
-              Artificial Intelligence & Machine Learning
-            </h3>
-            <p className="tc-beat-card__desc">
-              The breakthroughs, tools, and debates defining the AI era.
-            </p>
-          </div>
-
-          {/* Beat 2 */}
-          <div className="tc-beat-card tc-beat-card--reviews">
-            <div className="tc-beat-card__icon-wrap">
-              <Smartphone className="tc-subpage-meta__icon" />
-            </div>
-            <h3 className="tc-beat-card__title">Gadgets & Product Reviews</h3>
-            <p className="tc-beat-card__desc">
-              Hands-on, unbiased reviews of the latest smartphones, laptops, and
-              consumer tech.
-            </p>
-          </div>
-
-          {/* Beat 3 */}
-          <div className="tc-beat-card tc-beat-card--startups">
-            <div className="tc-beat-card__icon-wrap">
-              <Rocket className="tc-subpage-meta__icon" />
-            </div>
-            <h3 className="tc-beat-card__title">Startups & Innovation</h3>
-            <p className="tc-beat-card__desc">
-              Funding rounds, emerging companies, and the ideas disrupting
-              established industries.
-            </p>
-          </div>
-
-          {/* Beat 4 */}
-          <div className="tc-beat-card tc-beat-card--security">
-            <div className="tc-beat-card__icon-wrap">
-              <ShieldCheck className="tc-subpage-meta__icon" />
-            </div>
-            <h3 className="tc-beat-card__title">Cybersecurity & Privacy</h3>
-            <p className="tc-beat-card__desc">
-              The threats, breaches, and best practices that keep you and your
-              data safe.
-            </p>
-          </div>
-
-          {/* Beat 5 */}
-          <div className="tc-beat-card tc-beat-card--crypto">
-            <div className="tc-beat-card__icon-wrap">
-              <Coins className="tc-subpage-meta__icon" />
-            </div>
-            <h3 className="tc-beat-card__title">Fintech, Crypto & Blockchain</h3>
-            <p className="tc-beat-card__desc">
-              Clear-eyed coverage of digital finance and the technologies behind
-              it.
-            </p>
-          </div>
-
-          {/* Beat 6 */}
-          <div className="tc-beat-card tc-beat-card--guides">
-            <div className="tc-beat-card__icon-wrap">
-              <BookOpen className="tc-subpage-meta__icon" />
-            </div>
-            <h3 className="tc-beat-card__title">How-To Guides & Explainers</h3>
-            <p className="tc-beat-card__desc">
-              Practical, jargon-free content that helps you get more from your
-              devices.
-            </p>
-          </div>
-        </div>
       </section>
 
       {/* Section 4: Our Team */}
