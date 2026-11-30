@@ -81,7 +81,7 @@ export async function TechCrestHomepage() {
     getCachedEditorsPicks(8),
   ]);
 
-  // Curated 4-Box Datasets with Explicit Deduplication & Fallback Protection
+  // Curated 4-Box Datasets with Explicit Deduplication & Section Purity
 
   // Box 2: In Focus (Articles explicitly flagged as In Focus in CMS)
   const displayInFocus: typeof inFocusStories = [];
@@ -93,85 +93,66 @@ export async function TechCrestHomepage() {
       if (displayInFocus.length === 4) break;
     }
   }
-  // If fewer than 4 in-focus stories, backfill with trending stories
-  if (displayInFocus.length < 4) {
-    for (const art of (trendingArticles || [])) {
-      if (art && art.id && !inFocusIds.has(art.id)) {
-        inFocusIds.add(art.id);
-        displayInFocus.push(art);
-        if (displayInFocus.length === 4) break;
-      }
-    }
-  }
 
-  // Box 1: Editor's Picks (Articles flagged as Editor's Pick, avoiding duplication with In Focus)
-  const displayEditorsPicks: typeof editorsPicksStories = [];
-  const editorsPickIds = new Set<number>();
-  for (const art of (editorsPicksStories || [])) {
-    if (art && art.id && !inFocusIds.has(art.id) && !editorsPickIds.has(art.id)) {
-      editorsPickIds.add(art.id);
-      displayEditorsPicks.push(art);
-      if (displayEditorsPicks.length === 4) break;
-    }
-  }
-  // Backfill with author stories by Bibhu
-  if (displayEditorsPicks.length < 4) {
-    for (const art of (authorStories || [])) {
-      if (art && art.id && !inFocusIds.has(art.id) && !editorsPickIds.has(art.id)) {
-        editorsPickIds.add(art.id);
-        displayEditorsPicks.push(art);
-        if (displayEditorsPicks.length === 4) break;
-      }
-    }
-  }
-  // Fallback to remaining editorsPicksStories if still < 4
-  if (displayEditorsPicks.length < 4) {
-    for (const art of (editorsPicksStories || [])) {
-      if (art && art.id && !editorsPickIds.has(art.id)) {
-        editorsPickIds.add(art.id);
-        displayEditorsPicks.push(art);
-        if (displayEditorsPicks.length === 4) break;
-      }
-    }
-  }
-
-  // Box 3: Crypto Watch (All Crypto category stories)
-  const displayCrypto: typeof cryptoStories = [];
-  const cryptoIds = new Set<number>();
-  for (const art of (cryptoStories || [])) {
-    if (art && art.id && !inFocusIds.has(art.id) && !editorsPickIds.has(art.id) && !cryptoIds.has(art.id)) {
-      cryptoIds.add(art.id);
-      displayCrypto.push(art);
-      if (displayCrypto.length === 4) break;
-    }
-  }
-  if (displayCrypto.length < 4) {
-    for (const art of (cryptoStories || [])) {
-      if (art && art.id && !cryptoIds.has(art.id)) {
-        cryptoIds.add(art.id);
-        displayCrypto.push(art);
-        if (displayCrypto.length === 4) break;
-      }
-    }
-  }
-
-  // Box 4: Exclusive (Dedicated exclusive stories, strictly deduplicated)
+  // Box 4: Exclusive (Dedicated exclusive stories explicitly flagged in CMS)
   const displayExclusive: typeof exclusiveStories = [];
   const exclusiveIds = new Set<number>();
   for (const art of (exclusiveStories || [])) {
-    if (art && art.id && !inFocusIds.has(art.id) && !editorsPickIds.has(art.id) && !cryptoIds.has(art.id) && !exclusiveIds.has(art.id)) {
+    if (art && art.id && !inFocusIds.has(art.id) && !exclusiveIds.has(art.id)) {
       exclusiveIds.add(art.id);
       displayExclusive.push(art);
       if (displayExclusive.length === 4) break;
     }
   }
-  // Backfill with featuredArticles if fewer than 4
-  if (displayExclusive.length < 4) {
-    for (const art of (featuredArticles || [])) {
-      if (art && art.id && !inFocusIds.has(art.id) && !editorsPickIds.has(art.id) && !cryptoIds.has(art.id) && !exclusiveIds.has(art.id)) {
-        exclusiveIds.add(art.id);
-        displayExclusive.push(art);
-        if (displayExclusive.length === 4) break;
+
+  // Box 3: Crypto Watch (Dedicated Crypto category stories)
+  const displayCrypto: typeof cryptoStories = [];
+  const cryptoIds = new Set<number>();
+  for (const art of (cryptoStories || [])) {
+    if (
+      art &&
+      art.id &&
+      !inFocusIds.has(art.id) &&
+      !exclusiveIds.has(art.id) &&
+      !cryptoIds.has(art.id)
+    ) {
+      cryptoIds.add(art.id);
+      displayCrypto.push(art);
+      if (displayCrypto.length === 4) break;
+    }
+  }
+
+  // Box 1: Editor's Picks (Articles flagged as Editor's Pick, avoiding duplication)
+  const displayEditorsPicks: typeof editorsPicksStories = [];
+  const editorsPickIds = new Set<number>();
+  for (const art of (editorsPicksStories || [])) {
+    if (
+      art &&
+      art.id &&
+      !inFocusIds.has(art.id) &&
+      !exclusiveIds.has(art.id) &&
+      !cryptoIds.has(art.id) &&
+      !editorsPickIds.has(art.id)
+    ) {
+      editorsPickIds.add(art.id);
+      displayEditorsPicks.push(art);
+      if (displayEditorsPicks.length === 4) break;
+    }
+  }
+  // Backfill with author stories by Bibhu if fewer than 4
+  if (displayEditorsPicks.length < 4) {
+    for (const art of (authorStories || [])) {
+      if (
+        art &&
+        art.id &&
+        !inFocusIds.has(art.id) &&
+        !exclusiveIds.has(art.id) &&
+        !cryptoIds.has(art.id) &&
+        !editorsPickIds.has(art.id)
+      ) {
+        editorsPickIds.add(art.id);
+        displayEditorsPicks.push(art);
+        if (displayEditorsPicks.length === 4) break;
       }
     }
   }

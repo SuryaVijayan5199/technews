@@ -816,6 +816,8 @@ export async function getEditorsPicks(limit = 4): Promise<any[]> {
       where: and(
         eq(articles.status, "published"),
         eq(articles.isEditorsPick, true),
+        eq(articles.isExclusive, false),
+        eq(articles.isInFocus, false),
         isNotNull(articles.publishedAt)
       ),
       columns: ARTICLE_CARD_COLUMNS,
@@ -826,10 +828,12 @@ export async function getEditorsPicks(limit = 4): Promise<any[]> {
 
     if (flagged.length >= limit) return flagged as any;
 
-    // Fallback if not enough flagged: fetch published articles sorted by publishedAt
+    // Fallback if not enough flagged: fetch published articles sorted by publishedAt (excluding exclusive and in-focus)
     const latest = await db.query.articles.findMany({
       where: and(
         eq(articles.status, "published"),
+        eq(articles.isExclusive, false),
+        eq(articles.isInFocus, false),
         isNotNull(articles.publishedAt)
       ),
       columns: ARTICLE_CARD_COLUMNS,
@@ -861,23 +865,7 @@ export async function getExclusiveArticles(limit = 4): Promise<any[]> {
       limit,
     });
 
-    if (exclusive.length >= limit) return exclusive as any;
-
-    const fallbackArticles = await db.query.articles.findMany({
-      where: and(
-        eq(articles.status, "published"),
-        isNotNull(articles.publishedAt),
-        eq(articles.isTrending, false)
-      ),
-      columns: ARTICLE_CARD_COLUMNS,
-      with: { author: true, category: true },
-      orderBy: [desc(articles.publishedAt)],
-      limit: limit * 2,
-    });
-
-    const existingIds = new Set((exclusive as any[]).map((a: any) => a.id));
-    const fallback = (fallbackArticles as any[]).filter((a: any) => !existingIds.has(a.id));
-    return [...exclusive, ...fallback].slice(0, limit) as any;
+    return exclusive as any;
   } catch (error) {
     console.error("Error fetching exclusive articles:", error);
     return [];
@@ -991,23 +979,7 @@ export async function getInFocusStories(limit = 4): Promise<any[]> {
       limit,
     });
 
-    if (inFocus.length >= limit) return inFocus as any;
-
-    const fallback = await db.query.articles.findMany({
-      where: and(
-        eq(articles.status, "published"),
-        eq(articles.isTrending, true),
-        isNotNull(articles.publishedAt)
-      ),
-      columns: ARTICLE_CARD_COLUMNS,
-      with: { author: true, category: true },
-      orderBy: [desc(articles.viewCount), desc(articles.publishedAt)],
-      limit: limit * 2,
-    });
-
-    const existingIds = new Set((inFocus as any[]).map((a: any) => a.id));
-    const addOn = (fallback as any[]).filter((a: any) => !existingIds.has(a.id));
-    return [...inFocus, ...addOn].slice(0, limit) as any;
+    return inFocus as any;
   } catch (error) {
     console.error("Error fetching in-focus stories:", error);
     return [];
