@@ -3,12 +3,7 @@ import Image from "next/image";
 import {
   Sparkles,
   TrendingUp,
-  Coins,
-  ShieldCheck,
   ArrowRight,
-  BookmarkCheck,
-  Cpu,
-  Layers,
 } from "lucide-react";
 
 interface ShowcaseArticle {
@@ -214,165 +209,48 @@ export function CuratedShowcase({
           </div>
 
           {/* ──────────────────────────────────────────────
-              THIRD RIGHT COLUMN: 2 Light-Themed Engaging Banners
+              THIRD RIGHT COLUMN: 2 Light-Themed Editorial Banners (Text Alone, No CTA)
              ────────────────────────────────────────────── */}
           <div className="tc-curated-banners-col">
-            {/* Banner 1: AI & Frontier Tech Radar (Light Theme Editorial Feature) */}
+            {/* Banner 1: Editorial Feature 1 (Light Theme Blue) */}
             <aside className="tc-curated-banner-card tc-curated-banner-card--light tc-curated-banner-card--light-blue">
               <div className="tc-curated-banner-card__pattern-bg tc-curated-banner-card__pattern-bg--blue" />
               <div className="tc-curated-banner-card__watermark tc-curated-banner-card__watermark--light">
-                <Cpu className="w-64 h-64" />
+                <Sparkles className="w-64 h-64" />
               </div>
 
-              <div className="tc-curated-banner-card__content tc-curated-banner-card__content--light">
-                {/* Header */}
-                <div className="tc-curated-banner-card__top">
-                  <div className="tc-curated-banner-card__badge tc-curated-banner-card__badge--light-blue">
-                    <span className="tc-curated-beacon tc-curated-beacon--blue" />
-                    <span>AI &amp; FRONTIER LAB</span>
-                  </div>
-                  <span className="tc-curated-banner-card__pill tc-curated-banner-card__pill--light">
-                    RADAR 2026
-                  </span>
-                </div>
-
-                {/* Hero / Headline */}
-                <div className="tc-curated-banner-card__hero">
-                  <h3 className="tc-curated-banner-card__headline tc-curated-banner-card__headline--light">
-                    INTELLIGENCE
-                    <br />
-                    REDEFINED.
-                  </h3>
-                  <p className="tc-curated-banner-card__desc tc-curated-banner-card__desc--light">
-                    Deep coverage of neural architectures, humanoid robotics, 2nm silicon wafers, and the frontiers of autonomous computing.
-                  </p>
-                </div>
-
-                {/* Metrics / Telemetry Bar to Eliminate Empty Space */}
-                <div className="tc-curated-metrics-bar tc-curated-metrics-bar--blue">
-                  <div className="tc-curated-metric-item">
-                    <span className="tc-curated-metric-val">11</span>
-                    <span className="tc-curated-metric-lbl">Verticals Tracked</span>
-                  </div>
-                  <div className="tc-curated-metric-div" />
-                  <div className="tc-curated-metric-item">
-                    <span className="tc-curated-metric-val">24/7</span>
-                    <span className="tc-curated-metric-lbl">Neural Radar</span>
-                  </div>
-                  <div className="tc-curated-metric-div" />
-                  <div className="tc-curated-metric-item">
-                    <span className="tc-curated-metric-val">100%</span>
-                    <span className="tc-curated-metric-lbl">Fact Verified</span>
-                  </div>
-                </div>
-
-                {/* Interactive Clickable Topics Grid */}
-                <div className="tc-curated-banner-card__tags">
-                  <Link href="/ai" className="tc-curated-banner-tag tc-curated-banner-tag--light-blue">
-                    ✦ Neural Models &amp; LLMs
-                  </Link>
-                  <Link href="/robotic" className="tc-curated-banner-tag tc-curated-banner-tag--light-blue">
-                    ✦ Humanoid Robotics
-                  </Link>
-                  <Link href="/reviews" className="tc-curated-banner-tag tc-curated-banner-tag--light-blue">
-                    ✦ Next-Gen Devices
-                  </Link>
-                  <Link href="/ai" className="tc-curated-banner-tag tc-curated-banner-tag--light-blue">
-                    ✦ Quantum &amp; Chips
-                  </Link>
-                </div>
-
-                {/* Editorial Quote */}
+              <div className="tc-curated-banner-card__content tc-curated-banner-card__content--light tc-curated-banner-card__content--minimal">
+                <h3 className="tc-curated-banner-card__headline tc-curated-banner-card__headline--light">
+                  STAY AHEAD. STAY INFORMED.
+                </h3>
+                <p className="tc-curated-banner-card__desc tc-curated-banner-card__desc--light">
+                  Your world of technology, AI, innovation and digital breakthroughs.
+                </p>
                 <div className="tc-curated-banner-card__quote tc-curated-banner-card__quote--light-blue">
-                  <span>&ldquo;From model weights to silicon wafers, tracking the breakthrough technologies shaping the next decade.&rdquo;</span>
-                </div>
-
-                {/* Action CTA Button */}
-                <div className="tc-curated-banner-card__footer-light">
-                  <Link href="/ai" className="tc-banner-btn tc-banner-btn--blue">
-                    <span>Explore Full AI Desk</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </Link>
+                  <span>Discover the stories shaping tomorrow, today.</span>
                 </div>
               </div>
             </aside>
 
-            {/* Banner 2: Markets, Crypto & Networks (Light Theme Editorial Feature) */}
+            {/* Banner 2: Editorial Feature 2 (Light Theme Emerald) */}
             <aside className="tc-curated-banner-card tc-curated-banner-card--light tc-curated-banner-card--light-emerald">
               <div className="tc-curated-banner-card__pattern-bg tc-curated-banner-card__pattern-bg--emerald" />
               <div className="tc-curated-banner-card__watermark tc-curated-banner-card__watermark--light">
                 <TrendingUp className="w-64 h-64" />
               </div>
 
-              <div className="tc-curated-banner-card__content tc-curated-banner-card__content--light">
-                {/* Header */}
-                <div className="tc-curated-banner-card__top">
-                  <div className="tc-curated-banner-card__badge tc-curated-banner-card__badge--light-emerald">
-                    <span className="tc-curated-beacon tc-curated-beacon--emerald" />
-                    <span>MARKETS &amp; CRYPTO PULSE</span>
-                  </div>
-                  <span className="tc-curated-banner-card__pill tc-curated-banner-card__pill--light">
-                    LIVE DISPATCH
-                  </span>
+              <div className="tc-curated-banner-card__content tc-curated-banner-card__content--light tc-curated-banner-card__content--minimal">
+                <div className="tc-curated-banner-card__kicker tc-curated-banner-card__kicker--emerald">
+                  EXPLORE TECHCREST
                 </div>
-
-                {/* Hero / Headline */}
-                <div className="tc-curated-banner-card__hero">
-                  <h3 className="tc-curated-banner-card__headline tc-curated-banner-card__headline--light">
-                    CAPITAL. CODE.
-                    <br />
-                    PROTOCOLS.
-                  </h3>
-                  <p className="tc-curated-banner-card__desc tc-curated-banner-card__desc--light">
-                    Unbiased reporting on institutional crypto, decentralized finance, clean EV mobility, and global macroeconomic forces.
-                  </p>
-                </div>
-
-                {/* Metrics / Telemetry Bar to Eliminate Empty Space */}
-                <div className="tc-curated-metrics-bar tc-curated-metrics-bar--emerald">
-                  <div className="tc-curated-metric-item">
-                    <span className="tc-curated-metric-val">Live</span>
-                    <span className="tc-curated-metric-lbl">Asset Signals</span>
-                  </div>
-                  <div className="tc-curated-metric-div" />
-                  <div className="tc-curated-metric-item">
-                    <span className="tc-curated-metric-val">Web3</span>
-                    <span className="tc-curated-metric-lbl">DeFi Protocols</span>
-                  </div>
-                  <div className="tc-curated-metric-div" />
-                  <div className="tc-curated-metric-item">
-                    <span className="tc-curated-metric-val">Zero</span>
-                    <span className="tc-curated-metric-lbl">Promo Hype</span>
-                  </div>
-                </div>
-
-                {/* Interactive Clickable Topics Grid */}
-                <div className="tc-curated-banner-card__tags">
-                  <Link href="/crypto" className="tc-curated-banner-tag tc-curated-banner-tag--light-emerald">
-                    ✦ Bitcoin &amp; Web3
-                  </Link>
-                  <Link href="/evs" className="tc-curated-banner-tag tc-curated-banner-tag--light-emerald">
-                    ✦ Clean Mobility &amp; EVs
-                  </Link>
-                  <Link href="/cybersecurity" className="tc-curated-banner-tag tc-curated-banner-tag--light-emerald">
-                    ✦ Cyber &amp; Defense
-                  </Link>
-                  <Link href="/crypto" className="tc-curated-banner-tag tc-curated-banner-tag--light-emerald">
-                    ✦ Venture Trends
-                  </Link>
-                </div>
-
-                {/* Editorial Quote */}
-                <div className="tc-curated-banner-card__quote tc-curated-banner-card__quote--light-emerald">
-                  <span>&ldquo;Real-time signal over noise across global digital economies, financial architecture, and capital shifts.&rdquo;</span>
-                </div>
-
-                {/* Action CTA Button */}
-                <div className="tc-curated-banner-card__footer-light">
-                  <Link href="/crypto" className="tc-banner-btn tc-banner-btn--emerald">
-                    <span>Explore Crypto Desk</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </Link>
+                <h3 className="tc-curated-banner-card__headline tc-curated-banner-card__headline--light">
+                  THE FUTURE IS HAPPENING. WE COVER IT.
+                </h3>
+                <p className="tc-curated-banner-card__desc tc-curated-banner-card__desc--light">
+                  From next-generation gadgets and AI breakthroughs to crypto and emerging technologies, stay connected to what matters.
+                </p>
+                <div className="tc-curated-banner-card__quote tc-curated-banner-card__quote--light-emerald tc-curated-banner-card__quote--caps">
+                  <span>MAKE TECHCREST YOUR DAILY READ</span>
                 </div>
               </div>
             </aside>

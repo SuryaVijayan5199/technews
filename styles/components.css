@@ -15090,6 +15090,67 @@ header ul, header li {
   font-weight: 450;
 }
 
+/* ── Minimalist Text-Only Editorial Banner Styling ── */
+.tc-curated-banner-card__content--minimal {
+  padding: 2.25rem 1.85rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 1.15rem;
+  height: 100%;
+}
+
+.tc-curated-banner-card__kicker {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 850;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-bottom: -0.35rem;
+}
+
+.tc-curated-banner-card__kicker--emerald {
+  color: #047857;
+}
+
+.tc-curated-banner-card__kicker--blue {
+  color: #0284c7;
+}
+
+.tc-curated-banner-card__content--minimal .tc-curated-banner-card__headline--light {
+  font-size: 1.42rem;
+  font-weight: 900;
+  line-height: 1.22;
+  letter-spacing: -0.02em;
+  color: #091220;
+  margin: 0;
+}
+
+.tc-curated-banner-card__content--minimal .tc-curated-banner-card__desc--light {
+  font-size: 0.88rem;
+  line-height: 1.6;
+  color: #334155;
+  margin: 0;
+  font-weight: 450;
+}
+
+.tc-curated-banner-card__content--minimal .tc-curated-banner-card__quote {
+  font-size: 0.84rem;
+  line-height: 1.5;
+  padding: 0.75rem 1rem;
+  border-radius: 0 8px 8px 0;
+  width: 100%;
+}
+
+.tc-curated-banner-card__quote--caps {
+  font-style: normal;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-size: 0.78rem;
+}
+
 /* ── Metrics / Telemetry Bar (Fills empty vertical space cleanly) ── */
 .tc-curated-metrics-bar {
   display: grid;
