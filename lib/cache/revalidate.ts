@@ -22,8 +22,11 @@ export interface ArticleInvalidationParams {
 export async function invalidateArticleCache(params: ArticleInvalidationParams) {
   clearMemoryCache();
   try {
-    // Revalidate homepage
+    // Revalidate homepage and curated showcase section pages
     revalidatePath("/");
+    revalidatePath("/editors-picks");
+    revalidatePath("/in-focus");
+    revalidatePath("/exclusive");
 
     // Helper to revalidate category and any known aliases
     const revalidateCat = (slug?: string | null) => {

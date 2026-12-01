@@ -181,7 +181,7 @@ export function CuratedShowcase({
             <ShowcaseBox
               title="Editor’s Picks"
               accentColor="#2D7FF9"
-              viewAllHref="/authors/bibhu"
+              viewAllHref="/editors-picks"
               articles={editorsPicks}
             />
 
@@ -189,6 +189,7 @@ export function CuratedShowcase({
             <ShowcaseBox
               title="In Focus"
               accentColor="#a855f7"
+              viewAllHref="/in-focus"
               articles={inFocus}
             />
 
@@ -204,6 +205,7 @@ export function CuratedShowcase({
             <ShowcaseBox
               title="Exclusive"
               accentColor="#10b981"
+              viewAllHref="/exclusive"
               articles={exclusive}
             />
           </div>
