@@ -20,6 +20,7 @@ import {
   getCachedInFocusStories,
   getCachedCryptoStories,
   getCachedExclusiveArticles,
+  getCachedMostReadArticles,
 } from "@/lib/cache/cached-queries";
 import { checkAndPublishScheduledArticles } from "@/lib/actions/article.actions";
 import { HeroSectionCarousel } from "@/components/shared/hero-carousel";
@@ -66,6 +67,7 @@ export async function TechCrestHomepage() {
     cryptoStories,
     exclusiveStories,
     editorsPicksStories,
+    mostReadStoriesRaw,
   ] = await Promise.all([
     getCachedFeaturedArticles(5),
     getCachedLatestArticles(12),
@@ -79,6 +81,7 @@ export async function TechCrestHomepage() {
     getCachedCryptoStories(6),
     getCachedExclusiveArticles(6),
     getCachedEditorsPicks(8),
+    getCachedMostReadArticles(20),
   ]);
 
   // Curated 4-Box Datasets with Explicit Deduplication & Section Purity
@@ -153,6 +156,34 @@ export async function TechCrestHomepage() {
         editorsPickIds.add(art.id);
         displayEditorsPicks.push(art);
         if (displayEditorsPicks.length === 4) break;
+      }
+    }
+  }
+
+  // Right Column Top: Most Read Stories (ordered by highest viewCount, deduplicated against adjacent boxes)
+  const displayMostRead: typeof mostReadStoriesRaw = [];
+  const mostReadIds = new Set<number>();
+  for (const art of (mostReadStoriesRaw || [])) {
+    if (
+      art &&
+      art.id &&
+      !inFocusIds.has(art.id) &&
+      !exclusiveIds.has(art.id) &&
+      !cryptoIds.has(art.id) &&
+      !editorsPickIds.has(art.id) &&
+      !mostReadIds.has(art.id)
+    ) {
+      mostReadIds.add(art.id);
+      displayMostRead.push(art);
+      if (displayMostRead.length === 10) break;
+    }
+  }
+  if (displayMostRead.length < 10) {
+    for (const art of (mostReadStoriesRaw || [])) {
+      if (art && art.id && !mostReadIds.has(art.id)) {
+        mostReadIds.add(art.id);
+        displayMostRead.push(art);
+        if (displayMostRead.length === 10) break;
       }
     }
   }
@@ -374,12 +405,13 @@ export async function TechCrestHomepage() {
       {/* TECHCREST DAILY NEWSLETTER (Above Topic Coverage) */}
       <NewsletterCta />
 
-      {/* CURATED SHOWCASE (4 Small Boxes: Editor's Picks, In Focus, Crypto Watch, Exclusive + 2 Vertical Banners) */}
+      {/* CURATED SHOWCASE (4 Small Boxes: Editor's Picks, In Focus, Crypto Watch, Exclusive + Unified Most Read & Editorial Banner Card) */}
       <CuratedShowcase
         editorsPicks={displayEditorsPicks}
         inFocus={displayInFocus}
         cryptoWatch={displayCrypto}
         exclusive={displayExclusive}
+        mostRead={displayMostRead}
       />
 
       {/* MANIFESTO */}

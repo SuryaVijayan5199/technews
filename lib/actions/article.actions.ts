@@ -986,6 +986,26 @@ export async function getInFocusStories(limit = 4): Promise<any[]> {
   }
 }
 
+export async function getMostReadArticles(limit = 6): Promise<any[]> {
+  try {
+    const mostRead = await db.query.articles.findMany({
+      where: and(
+        eq(articles.status, "published"),
+        isNotNull(articles.publishedAt)
+      ),
+      columns: ARTICLE_CARD_COLUMNS,
+      with: { author: true, category: true },
+      orderBy: [desc(articles.viewCount), desc(articles.publishedAt)],
+      limit,
+    });
+
+    return mostRead as any;
+  } catch (error) {
+    console.error("Error fetching most read articles:", error);
+    return [];
+  }
+}
+
 export async function getRelatedArticles(
   currentArticleId: number,
   categorySlug?: string,

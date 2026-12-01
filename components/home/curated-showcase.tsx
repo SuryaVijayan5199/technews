@@ -28,6 +28,7 @@ interface CuratedShowcaseProps {
   inFocus: ShowcaseArticle[];
   cryptoWatch: ShowcaseArticle[];
   exclusive: ShowcaseArticle[];
+  mostRead?: ShowcaseArticle[];
 }
 
 function timeAgo(date: Date | string | null | undefined): string {
@@ -168,7 +169,10 @@ export function CuratedShowcase({
   inFocus,
   cryptoWatch,
   exclusive,
+  mostRead = [],
 }: CuratedShowcaseProps) {
+  const topMostRead = (mostRead || []).slice(0, 10);
+
   return (
     <section className="tc-section tc-curated-showcase-section">
       <div className="tc-wrap">
@@ -211,48 +215,101 @@ export function CuratedShowcase({
           </div>
 
           {/* ──────────────────────────────────────────────
-              THIRD RIGHT COLUMN: 2 Light-Themed Editorial Banners (Text Alone, No CTA)
+              THIRD RIGHT COLUMN: Single Unified Card
+              (Top: Dark Editorial Most Read Stories + Bottom: Clean Light Combined Banner)
              ────────────────────────────────────────────── */}
-          <div className="tc-curated-banners-col">
-            {/* Banner 1: Editorial Feature 1 (Light Theme Blue) */}
-            <aside className="tc-curated-banner-card tc-curated-banner-card--light tc-curated-banner-card--light-blue">
-              <div className="tc-curated-banner-card__pattern-bg tc-curated-banner-card__pattern-bg--blue" />
-              <div className="tc-curated-banner-card__watermark tc-curated-banner-card__watermark--light">
-                <Sparkles className="w-64 h-64" />
-              </div>
-
-              <div className="tc-curated-banner-card__content tc-curated-banner-card__content--light tc-curated-banner-card__content--minimal">
-                <h3 className="tc-curated-banner-card__headline tc-curated-banner-card__headline--light">
-                  STAY AHEAD. STAY INFORMED.
-                </h3>
-                <p className="tc-curated-banner-card__desc tc-curated-banner-card__desc--light">
-                  Your world of technology, AI, innovation and digital breakthroughs.
-                </p>
-                <div className="tc-curated-banner-card__quote tc-curated-banner-card__quote--light-blue">
-                  <span>Discover the stories shaping tomorrow, today.</span>
+          <div className="tc-curated-right-col">
+            <aside className="tc-curated-unified-card" aria-label="Most Read Stories and TechCrest Editorial Highlight">
+              {/* Top Half: Dark Editorial Card — Most Read Stories */}
+              <div className="tc-curated-unified-card__top">
+                <div className="tc-curated-box__head">
+                  <div className="tc-curated-box__title-wrap">
+                    <span
+                      className="tc-curated-box__accent-bar"
+                      style={{ backgroundColor: "#2D7FF9" }}
+                    />
+                    <h3 className="tc-curated-box__title">Most Read Stories</h3>
+                  </div>
+                  <span className="tc-curated-most-read__badge">
+                    <TrendingUp className="w-3.5 h-3.5" />
+                    <span>Top {topMostRead.length || 10}</span>
+                  </span>
                 </div>
-              </div>
-            </aside>
 
-            {/* Banner 2: Editorial Feature 2 (Light Theme Emerald) */}
-            <aside className="tc-curated-banner-card tc-curated-banner-card--light tc-curated-banner-card--light-emerald">
-              <div className="tc-curated-banner-card__pattern-bg tc-curated-banner-card__pattern-bg--emerald" />
-              <div className="tc-curated-banner-card__watermark tc-curated-banner-card__watermark--light">
-                <TrendingUp className="w-64 h-64" />
+                {topMostRead.length > 0 && (
+                  <div className="tc-curated-most-read__list">
+                    {topMostRead.map((art, idx) => {
+                      const artCatSlug = art.category?.slug || "ai";
+                      const artHref = `/${artCatSlug}/${art.slug}`;
+                      return (
+                        <article key={art.id} className="tc-curated-most-read__item">
+                          <span className="tc-curated-most-read__rank">
+                            {String(idx + 1).padStart(2, "0")}
+                          </span>
+                          <div className="tc-curated-most-read__content">
+                            <div className="tc-curated-most-read__kicker">
+                              <span>{art.category?.name ?? "Technology"}</span>
+                              {art.readingTimeMinutes ? (
+                                <>
+                                  <span>&bull;</span>
+                                  <span>{art.readingTimeMinutes} min read</span>
+                                </>
+                              ) : null}
+                            </div>
+                            <h4 className="tc-curated-most-read__title">
+                              <Link href={artHref}>{art.title}</Link>
+                            </h4>
+                          </div>
+                          <Link
+                            href={artHref}
+                            className="tc-curated-box__list-thumb"
+                            aria-hidden="true"
+                            tabIndex={-1}
+                          >
+                            {art.heroImage ? (
+                              <Image
+                                src={art.heroImage}
+                                alt={art.title}
+                                fill
+                                sizes="52px"
+                                className="object-cover rounded-md"
+                              />
+                            ) : (
+                              <div className="w-full h-full bg-slate-800 rounded-md" />
+                            )}
+                          </Link>
+                        </article>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
 
-              <div className="tc-curated-banner-card__content tc-curated-banner-card__content--light tc-curated-banner-card__content--minimal">
-                <div className="tc-curated-banner-card__kicker tc-curated-banner-card__kicker--emerald">
-                  EXPLORE TECHCREST
+              {/* Bottom Half: Light Editorial Card — Combined TechCrest Banner */}
+              <div className="tc-curated-unified-card__banner">
+                <div className="tc-curated-banner-card__pattern-bg tc-curated-banner-card__pattern-bg--blue" />
+                <div className="tc-curated-banner-card__watermark tc-curated-banner-card__watermark--light">
+                  <Sparkles className="w-56 h-56" />
                 </div>
-                <h3 className="tc-curated-banner-card__headline tc-curated-banner-card__headline--light">
-                  THE FUTURE IS HAPPENING. WE COVER IT.
-                </h3>
-                <p className="tc-curated-banner-card__desc tc-curated-banner-card__desc--light">
-                  From next-generation gadgets and AI breakthroughs to crypto and emerging technologies, stay connected to what matters.
-                </p>
-                <div className="tc-curated-banner-card__quote tc-curated-banner-card__quote--light-emerald tc-curated-banner-card__quote--caps">
-                  <span>MAKE TECHCREST YOUR DAILY READ</span>
+
+                <div className="tc-curated-unified-card__banner-inner">
+                  <div className="tc-curated-unified-card__kicker">
+                    EXPLORE TECHCREST
+                  </div>
+                  <div className="tc-curated-unified-card__headlines">
+                    <h3 className="tc-curated-unified-card__headline">
+                      STAY AHEAD. STAY INFORMED.
+                    </h3>
+                    <p className="tc-curated-unified-card__subhead">
+                      The future is happening. We cover it.
+                    </p>
+                  </div>
+                  <p className="tc-curated-unified-card__desc">
+                    Your world of technology, AI, innovation and digital breakthroughs. From next-generation gadgets and AI breakthroughs to crypto and emerging technologies, stay connected to what matters.
+                  </p>
+                  <div className="tc-curated-unified-card__callout">
+                    <span>Discover the stories shaping tomorrow, today. Make TechCrest your daily read.</span>
+                  </div>
                 </div>
               </div>
             </aside>

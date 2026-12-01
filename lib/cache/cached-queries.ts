@@ -251,3 +251,12 @@ export const getCachedInFocusStories = async (limit = 4) => {
   return setMemoryCache(key, data || [], LISTING_TTL_MS);
 };
 
+export const getCachedMostReadArticles = async (limit = 6) => {
+  const key = `most-read-articles-${limit}`;
+  const cached = getMemoryCache<any[]>(key);
+  if (cached) return cached;
+  const { getMostReadArticles } = await import("@/lib/actions/article.actions");
+  const data = await getMostReadArticles(limit);
+  return setMemoryCache(key, data || [], LISTING_TTL_MS);
+};
+

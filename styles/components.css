@@ -14898,6 +14898,216 @@ header ul, header li {
   }
 }
 
+/* ── Third Right Column: Single Unified Card (Most Read + Combined Light Banner) ── */
+.tc-curated-right-col {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.tc-curated-unified-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border-radius: 14px;
+  overflow: hidden;
+  background-color: hsl(var(--color-surface-1, #0f172a));
+  border: 1px solid hsl(var(--color-surface-border, #1e293b));
+  box-shadow: 0 2px 8px -2px rgba(0, 0, 0, 0.15);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.tc-curated-unified-card:hover {
+  border-color: rgba(45, 127, 249, 0.4);
+  box-shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.25);
+  transform: translateY(-2px);
+}
+
+.tc-curated-unified-card__top {
+  padding: 1.25rem 1.25rem 1.35rem;
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 auto;
+  background-color: hsl(var(--color-surface-1, #0f172a));
+}
+
+.tc-curated-most-read__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #60a5fa;
+  background: rgba(45, 127, 249, 0.12);
+  border: 1px solid rgba(45, 127, 249, 0.28);
+  padding: 0.22rem 0.55rem;
+  border-radius: 9999px;
+}
+
+html:not(.dark) .tc-curated-most-read__badge,
+.light .tc-curated-most-read__badge {
+  color: #1d4ed8;
+  background: #eff6ff;
+  border-color: #bfdbfe;
+}
+
+.tc-curated-most-read__list {
+  display: flex;
+  flex-direction: column;
+  margin-top: 0.4rem;
+}
+
+.tc-curated-most-read__item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.82rem 0;
+  border-bottom: 1px dashed hsl(var(--color-surface-border, #1e293b));
+}
+
+.tc-curated-most-read__item:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.tc-curated-most-read__rank {
+  font-size: 1.05rem;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  color: #55a0ff;
+  line-height: 1;
+  min-width: 1.55rem;
+  flex-shrink: 0;
+}
+
+html:not(.dark) .tc-curated-most-read__rank,
+.light .tc-curated-most-read__rank {
+  color: #2D7FF9;
+}
+
+.tc-curated-most-read__content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+}
+
+.tc-curated-most-read__kicker {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #60a5fa;
+}
+
+html:not(.dark) .tc-curated-most-read__kicker,
+.light .tc-curated-most-read__kicker {
+  color: #2563eb;
+}
+
+.tc-curated-most-read__title {
+  font-size: 0.82rem;
+  font-weight: 650;
+  line-height: 1.35;
+  margin: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.tc-curated-most-read__title a {
+  color: hsl(var(--color-text-primary, #f8fafc));
+  text-decoration: none;
+  transition: color 0.18s ease;
+}
+
+.tc-curated-most-read__title a:hover {
+  color: #2D7FF9;
+}
+
+.tc-curated-unified-card__banner {
+  position: relative;
+  overflow: hidden;
+  padding: 2.1rem 1.6rem;
+  background: linear-gradient(175deg, #ffffff 0%, #f8fafc 52%, #eff6ff 100%);
+  color: #0f172a;
+  border-top: 1px solid hsl(var(--color-surface-border, #1e293b));
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.tc-curated-unified-card__banner-inner {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.05rem;
+}
+
+.tc-curated-unified-card__kicker {
+  font-size: 0.7rem;
+  font-weight: 850;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #0284c7;
+}
+
+.tc-curated-unified-card__headlines {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.tc-curated-unified-card__headline {
+  font-family: var(--font-heading, inherit);
+  font-size: 1.36rem;
+  font-weight: 900;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: #091220;
+  margin: 0;
+  text-transform: uppercase;
+}
+
+.tc-curated-unified-card__subhead {
+  font-size: 0.86rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: #0369a1;
+  margin: 0;
+}
+
+.tc-curated-unified-card__desc {
+  font-size: 0.86rem;
+  line-height: 1.6;
+  color: #334155;
+  margin: 0;
+  font-weight: 450;
+}
+
+.tc-curated-unified-card__callout {
+  width: 100%;
+  font-size: 0.81rem;
+  font-weight: 700;
+  line-height: 1.5;
+  color: #0f172a;
+  background: #f0f7ff;
+  border-left: 3px solid #0284c7;
+  padding: 0.78rem 0.95rem;
+  border-radius: 0 8px 8px 0;
+}
+
 /* ── Third Right Column: Stacked High-Tech Banners (No CTA) ── */
 .tc-curated-banners-col {
   display: flex;
