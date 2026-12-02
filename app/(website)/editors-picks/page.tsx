@@ -81,9 +81,6 @@ export default async function EditorsPicksPage() {
       <div className="cat-header" style={{ borderColor: themeColor }}>
         <div className="tc-wrap">
           <div className="cat-header__inner">
-            <span className="tc-eyebrow" style={{ color: themeColor }}>
-              TechCrest / Curated Selection
-            </span>
             <h1 className="cat-header__title">Editor’s Picks</h1>
             <p className="cat-header__desc" style={{ marginBottom: 0 }}>
               Hand-selected stories, major investigative features, and essential reads chosen daily by the TechCrest editorial board.
