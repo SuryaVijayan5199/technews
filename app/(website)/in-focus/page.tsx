@@ -81,11 +81,8 @@ export default async function InFocusPage() {
       <div className="cat-header" style={{ borderColor: themeColor }}>
         <div className="tc-wrap">
           <div className="cat-header__inner">
-            <span className="tc-eyebrow" style={{ color: themeColor }}>
-              TechCrest / Special Coverage
-            </span>
             <h1 className="cat-header__title">In Focus</h1>
-            <p className="text-sm sm:text-base text-muted-foreground mt-2 max-w-2xl">
+            <p className="cat-header__desc" style={{ marginBottom: 0 }}>
               Comprehensive reports, deep investigative features, and technology shifts that demand closer inspection.
             </p>
           </div>

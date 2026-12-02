@@ -141,7 +141,12 @@ export default function RootLayout({
       </head>
       <body>
         <AuthProvider>
-          <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>
+          <ThemeProvider
+            attribute="class"
+            defaultTheme="dark"
+            enableSystem={false}
+            storageKey="techcrest-theme"
+          >
             <MobileAppProvider>
               {children}
             </MobileAppProvider>

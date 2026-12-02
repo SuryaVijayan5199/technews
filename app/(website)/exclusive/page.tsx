@@ -81,11 +81,8 @@ export default async function ExclusivePage() {
       <div className="cat-header" style={{ borderColor: themeColor }}>
         <div className="tc-wrap">
           <div className="cat-header__inner">
-            <span className="tc-eyebrow" style={{ color: themeColor }}>
-              TechCrest / Investigative Desk
-            </span>
-            <h1 className="cat-header__title">Exclusive Stories</h1>
-            <p className="text-sm sm:text-base text-muted-foreground mt-2 max-w-2xl">
+            <h1 className="cat-header__title">Exclusive</h1>
+            <p className="cat-header__desc" style={{ marginBottom: 0 }}>
               Original reporting, insider disclosures, and high-impact industry breakthroughs uncovered exclusively by TechCrest.
             </p>
           </div>

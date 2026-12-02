@@ -85,7 +85,7 @@ export default async function EditorsPicksPage() {
               TechCrest / Curated Selection
             </span>
             <h1 className="cat-header__title">Editor’s Picks</h1>
-            <p className="text-sm sm:text-base text-muted-foreground mt-2 max-w-2xl">
+            <p className="cat-header__desc" style={{ marginBottom: 0 }}>
               Hand-selected stories, major investigative features, and essential reads chosen daily by the TechCrest editorial board.
             </p>
           </div>
