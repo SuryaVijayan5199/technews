@@ -19,7 +19,14 @@ import {
 import { RichTextEditor } from "@/components/editor/rich-text-editor";
 import { AiAssistantPanel } from "@/components/editor/ai-assistant-panel";
 import { EnhancedImageUploader } from "@/components/dashboard/enhanced-image-uploader";
+import { SocialSharePanel } from "@/components/dashboard/social-share-panel";
 import { getArticleById, updateArticleAction, getAuthorsList } from "@/lib/actions/article.actions";
+import { getArticleSocialPostsAction, retrySocialPostAction } from "@/lib/actions/social.actions";
+import {
+  SOCIAL_PLATFORMS,
+  type SocialPlatform,
+  type SocialPostRecord,
+} from "@/lib/social/types";
 import { getCategories } from "@/lib/actions/dashboard.actions";
 import { toLocalDatetimeInputString } from "@/lib/utils";
 import { useRouter } from "next/navigation";
@@ -85,6 +92,9 @@ export default function EditArticlePage({
   const [customSlug, setCustomSlug] = useState("");
   const [canonicalUrl, setCanonicalUrl] = useState("");
   const [sources, setSources] = useState("");
+  const [socialPlatforms, setSocialPlatforms] = useState<SocialPlatform[]>([...SOCIAL_PLATFORMS]);
+  const [socialCaption, setSocialCaption] = useState("");
+  const [socialPosts, setSocialPosts] = useState<SocialPostRecord[]>([]);
 
   // Image state
   const [heroImage, setHeroImage] = useState<string | null>(null);
@@ -111,14 +121,16 @@ export default function EditArticlePage({
   useEffect(() => {
     async function loadData() {
       try {
-        const [cats, article, authorsData] = await Promise.all([
+        const [cats, article, authorsData, postsData] = await Promise.all([
           getCategories(),
           getArticleById(articleId),
           getAuthorsList(),
+          getArticleSocialPostsAction(articleId),
         ]);
 
         if (cats) setCategoriesList(cats);
         if (authorsData) setAuthorsList(authorsData);
+        if (postsData) setSocialPosts(postsData);
 
         if (article) {
           setTitle(article.title ?? "");
@@ -296,6 +308,8 @@ export default function EditArticlePage({
         isBreaking,
         publishedAt: saveStatus === "published" && publishedAtStr ? new Date(publishedAtStr) : undefined,
         scheduledAt: saveStatus === "scheduled" ? new Date(scheduledAtStr) : undefined,
+        socialPlatforms,
+        socialCaption: socialCaption.trim() || undefined,
       });
 
       if (result.success) {
@@ -320,6 +334,25 @@ export default function EditArticlePage({
       showToast("error", "An unexpected error occurred.");
     } finally {
       setter(false);
+    }
+  };
+
+  const handleRetrySocial = async (platform: SocialPlatform) => {
+    const res = await retrySocialPostAction(
+      articleId,
+      platform,
+      socialCaption.trim() || undefined
+    );
+    if (res.posts) {
+      setSocialPosts(res.posts);
+    }
+    if (res.success && res.result?.status === "published") {
+      showToast("success", `Posted to ${platform.toUpperCase()} successfully!`);
+    } else {
+      showToast(
+        res.result?.status === "skipped" ? "info" : "error",
+        res.error || res.result?.errorMessage || `Could not post to ${platform}.`
+      );
     }
   };
 
@@ -931,6 +964,21 @@ export default function EditArticlePage({
                 ))}
               </div>
             </div>
+
+            {/* Social Auto-Publish & Status */}
+            <SocialSharePanel
+              idPrefix="edit"
+              selectedPlatforms={socialPlatforms}
+              onChangePlatforms={setSocialPlatforms}
+              customCaption={socialCaption}
+              onChangeCaption={setSocialCaption}
+              seoTitle={seoTitle}
+              articleTitle={title}
+              hasHeroImage={!!(heroPreview || heroImage)}
+              articleStatus={status}
+              existingPosts={socialPosts}
+              onRetryPlatform={handleRetrySocial}
+            />
           </div>
         </div>
       </div>

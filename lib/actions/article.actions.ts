@@ -5,9 +5,12 @@ import { db } from "@/lib/db";
 import { articles, authors, categories } from "@/lib/db/schema";
 import { eq, or, ilike, and, desc, isNotNull, inArray, ne, sql, lte } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { invalidateArticleCache, clearMemoryCache } from "@/lib/cache/revalidate";
 import { auth } from "@/lib/auth";
 import { uploadBase64ToVercelBlob } from "@/lib/blob";
+import { publishArticleToSocial } from "@/lib/social/autopost";
+import type { SocialPlatform } from "@/lib/social/types";
 import { cleanAuthorName } from "@/lib/utils";
 import { ARTICLE_CARD_COLUMNS, STATIC_FALLBACK_CATEGORIES } from "@/lib/constants";
 
@@ -304,6 +307,8 @@ export async function createArticle(data: {
   isExclusive?: boolean;
   publishedAt?: Date | string | null;
   scheduledAt?: Date | string | null;
+  socialPlatforms?: SocialPlatform[];
+  socialCaption?: string;
 }) {
   const session = await auth();
   if (!session?.user?.id) {
@@ -462,6 +467,19 @@ export async function createArticle(data: {
         authorId: authorIdToAssign,
         secondaryCategorySlugs: secSlugs,
       });
+
+      if (data.socialPlatforms && data.socialPlatforms.length > 0) {
+        const articleIdToShare = article.id;
+        const platformsToShare = data.socialPlatforms;
+        const captionToShare = data.socialCaption;
+        after(async () => {
+          try {
+            await publishArticleToSocial(articleIdToShare, platformsToShare, captionToShare);
+          } catch (err) {
+            console.error("Social auto-post failed on createArticle:", err);
+          }
+        });
+      }
     }
 
     await updateExcelBackupFile();
@@ -604,6 +622,24 @@ export async function checkAndPublishScheduledArticles(force = false) {
       }
     } catch {
       // outside server action context
+    }
+
+    const dueArticleIds = dueArticles.map((item) => item.id);
+    if (dueArticleIds.length > 0) {
+      const dispatchScheduled = async () => {
+        for (const dueId of dueArticleIds) {
+          try {
+            await publishArticleToSocial(dueId);
+          } catch (err) {
+            console.error(`Social auto-post failed for scheduled article ${dueId}:`, err);
+          }
+        }
+      };
+      try {
+        after(dispatchScheduled);
+      } catch {
+        void dispatchScheduled();
+      }
     }
 
     return { success: true, count: dueArticles.length };
@@ -1331,6 +1367,8 @@ export async function updateArticleAction(
     isExclusive?: boolean;
     publishedAt?: Date | string | null;
     scheduledAt?: Date | string | null;
+    socialPlatforms?: SocialPlatform[];
+    socialCaption?: string;
   }
 ) {
   const session = await auth();
@@ -1460,6 +1498,19 @@ export async function updateArticleAction(
         authorId: updated.authorId ?? undefined,
         secondaryCategorySlugs: secSlugs,
       });
+
+      if (!wasPublished && isNowPublished && data.socialPlatforms && data.socialPlatforms.length > 0) {
+        const articleIdToShare = updated.id;
+        const platformsToShare = data.socialPlatforms;
+        const captionToShare = data.socialCaption;
+        after(async () => {
+          try {
+            await publishArticleToSocial(articleIdToShare, platformsToShare, captionToShare);
+          } catch (err) {
+            console.error("Social auto-post failed on updateArticleAction:", err);
+          }
+        });
+      }
     }
 
     await updateExcelBackupFile();

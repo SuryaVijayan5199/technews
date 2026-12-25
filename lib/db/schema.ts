@@ -582,6 +582,7 @@ export const articlesRelations = relations(articles, ({ one, many }) => ({
     references: [buyingGuides.articleId],
   }),
   bookmarks: many(bookmarks),
+  socialPosts: many(socialPosts),
 }));
 
 export const categoriesRelations = relations(categories, ({ one, many }) => ({
@@ -640,6 +641,39 @@ export const productsRelations = relations(products, ({ one, many }) => ({
   }),
   reviews: many(reviews),
   affiliateLinks: many(affiliateLinks),
+}));
+
+// ─────────────────────────────────────────────
+// SOCIAL AUTO-POSTING LOGS
+// ─────────────────────────────────────────────
+export const socialPosts = pgTable(
+  "social_posts",
+  {
+    id: serial("id").primaryKey(),
+    articleId: integer("article_id")
+      .notNull()
+      .references(() => articles.id, { onDelete: "cascade" }),
+    platform: varchar("platform", { length: 32 }).notNull(), // "facebook" | "instagram" | "x"
+    status: varchar("status", { length: 32 }).notNull(), // "published" | "failed" | "skipped"
+    messageText: text("message_text"),
+    imageUrl: text("image_url"),
+    externalPostId: text("external_post_id"),
+    errorMessage: text("error_message"),
+    postedAt: timestamp("posted_at"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  },
+  (t) => [
+    uniqueIndex("social_posts_article_platform_idx").on(t.articleId, t.platform),
+    index("social_posts_article_idx").on(t.articleId),
+  ]
+);
+
+export const socialPostsRelations = relations(socialPosts, ({ one }) => ({
+  article: one(articles, {
+    fields: [socialPosts.articleId],
+    references: [articles.id],
+  }),
 }));
 
 // ─────────────────────────────────────────────

@@ -19,7 +19,9 @@ import {
 import { RichTextEditor } from "@/components/editor/rich-text-editor";
 import { AiAssistantPanel } from "@/components/editor/ai-assistant-panel";
 import { EnhancedImageUploader } from "@/components/dashboard/enhanced-image-uploader";
+import { SocialSharePanel } from "@/components/dashboard/social-share-panel";
 import { createArticle, getAuthorsList } from "@/lib/actions/article.actions";
+import { SOCIAL_PLATFORMS, type SocialPlatform } from "@/lib/social/types";
 import { getCategories } from "@/lib/actions/dashboard.actions";
 import { toLocalDatetimeInputString } from "@/lib/utils";
 import { useRouter } from "next/navigation";
@@ -78,6 +80,8 @@ export default function NewArticleEditorContent() {
   const [customSlug, setCustomSlug] = useState("");
   const [canonicalUrl, setCanonicalUrl] = useState("");
   const [sources, setSources] = useState("");
+  const [socialPlatforms, setSocialPlatforms] = useState<SocialPlatform[]>([...SOCIAL_PLATFORMS]);
+  const [socialCaption, setSocialCaption] = useState("");
 
   useEffect(() => {
     getCategories().then((data) => {
@@ -242,6 +246,8 @@ export default function NewArticleEditorContent() {
         isBreaking,
         publishedAt: saveStatus === "published" && publishedAtStr ? new Date(publishedAtStr) : undefined,
         scheduledAt: saveStatus === "scheduled" ? new Date(scheduledAtStr) : undefined,
+        socialPlatforms,
+        socialCaption: socialCaption.trim() || undefined,
       });
 
       if (result.success) {
@@ -892,6 +898,18 @@ export default function NewArticleEditorContent() {
                 ))}
               </div>
             </div>
+
+            {/* Social Auto-Publish */}
+            <SocialSharePanel
+              idPrefix="new"
+              selectedPlatforms={socialPlatforms}
+              onChangePlatforms={setSocialPlatforms}
+              customCaption={socialCaption}
+              onChangeCaption={setSocialCaption}
+              seoTitle={seoTitle}
+              articleTitle={title}
+              hasHeroImage={!!(heroPreview || heroImage)}
+            />
 
             {/* Publish Action Button */}
             <button
