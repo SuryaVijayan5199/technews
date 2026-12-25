@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { Clock, Eye, MessageCircle, ChevronRight } from "lucide-react";
 import { formatDate, cleanAuthorName, getAuthorInitials } from "@/lib/utils";
 import { ArticleCard } from "@/components/article/article-card";
@@ -47,10 +47,11 @@ export async function generateMetadata({
 
   const seoTitle = dbArticle.seoTitle || dbArticle.title;
   const metaDescription = dbArticle.seoDescription || dbArticle.excerpt || "";
-  const canonicalUrl = dbArticle.canonicalUrl || `${siteConfig.url}/${category}/${dbArticle.slug}`;
+  const canonicalSlug = dbArticle.category?.slug || category;
+  const canonicalUrl = dbArticle.canonicalUrl || `${siteConfig.url}/${canonicalSlug}/${dbArticle.slug}`;
 
   return {
-    title: `${seoTitle} — TechCrest`,
+    title: seoTitle,
     description: metaDescription,
     alternates: {
       canonical: canonicalUrl,
@@ -152,6 +153,10 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
   const categoryName = dbArticle.category?.name || category.toUpperCase();
   const categorySlug = dbArticle.category?.slug || category;
 
+  if (dbArticle.category?.slug && category.toLowerCase() !== dbArticle.category.slug.toLowerCase()) {
+    permanentRedirect(`/${dbArticle.category.slug}/${dbArticle.slug}`);
+  }
+
   const initialComments = await getCachedArticleComments(dbArticle.id);
   const trendingArticles = await getCachedTrendingArticles(8, dbArticle.id);
   const heroRelatedArticles = await getCachedRelatedArticles(dbArticle.id, categorySlug, 3);
@@ -233,7 +238,6 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
       />
-      <link rel="canonical" href={canonicalUrl} />
       <ReadingProgress />
       <ArticleViewTracker articleId={dbArticle.id} />
 

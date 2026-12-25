@@ -308,7 +308,7 @@ export function EnhancedImageUploader({
                 </button>
               </div>
               <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                Enter any public HTTP/HTTPS image URL from Cloudinary, Unsplash, or CDN hosting.
+                Enter any public HTTP/HTTPS image URL from Vercel Blob, Unsplash, or CDN hosting.
               </p>
             </div>
           )}

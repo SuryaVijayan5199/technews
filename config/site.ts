@@ -16,7 +16,7 @@ export const siteConfig = {
   description:
     "TechCrest covers the latest technology news, in-depth reviews, buying guides, and analysis from industry experts. Your trusted source for AI, mobile, laptops, gaming, and more.",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.techcrest.news",
-  ogImage: "/logos/icons/techcrest-app-icon-gradient-512.png",
+  ogImage: "/icons/techcrest-app-icon-gradient-512.png",
   twitterHandle: "@techcrest",
   authors: [{ name: "TechCrest Editorial Team", url: "https://www.techcrest.news/about" }],
   keywords: [

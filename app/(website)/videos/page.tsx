@@ -4,7 +4,7 @@ import Image from "next/image";
 import { Play, Clock, Eye, ChevronRight } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Tech Videos & Unboxings — TechCrest",
+  title: "Tech Videos & Unboxings",
   description: "Watch in-depth hardware reviews, hands-on demos, and tech video essays from the TechCrest YouTube channel.",
 };
 

@@ -1,67 +1,78 @@
 import type { MetadataRoute } from "next";
+import { desc, eq } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { categories, articles, authors } from "@/lib/db/schema";
-import { eq, desc } from "drizzle-orm";
+import { articles, categories } from "@/lib/db/schema";
 import { siteConfig } from "@/config/site";
+import { BUYING_GUIDES } from "@/lib/guides-data";
 
-const BASE_URL = siteConfig.url;
-
-// Dynamic sitemap: Eliminates all Vercel ISR writes ($0 cost, 0 writes).
 export const dynamic = "force-dynamic";
-export const revalidate = 0;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  // Static routes
+  const baseUrl = siteConfig.url;
+  const now = new Date();
+
   const staticRoutes: MetadataRoute.Sitemap = [
-    { url: BASE_URL, lastModified: new Date(), changeFrequency: "hourly", priority: 1.0 },
-    { url: `${BASE_URL}/about`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.5 },
-    { url: `${BASE_URL}/contact`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.4 },
-    { url: `${BASE_URL}/privacy`, lastModified: new Date(), changeFrequency: "yearly", priority: 0.3 },
-    { url: `${BASE_URL}/terms`, lastModified: new Date(), changeFrequency: "yearly", priority: 0.3 },
-    { url: `${BASE_URL}/editorial-policy`, lastModified: new Date(), changeFrequency: "yearly", priority: 0.3 },
-    { url: `${BASE_URL}/cookies`, lastModified: new Date(), changeFrequency: "yearly", priority: 0.3 },
-    { url: `${BASE_URL}/affiliate-disclosure`, lastModified: new Date(), changeFrequency: "yearly", priority: 0.3 },
+    { url: baseUrl, lastModified: now, changeFrequency: "hourly", priority: 1.0 },
+    { url: `${baseUrl}/editors-picks`, lastModified: now, changeFrequency: "daily", priority: 0.9 },
+    { url: `${baseUrl}/in-focus`, lastModified: now, changeFrequency: "daily", priority: 0.9 },
+    { url: `${baseUrl}/exclusive`, lastModified: now, changeFrequency: "daily", priority: 0.9 },
+    { url: `${baseUrl}/buying-guides`, lastModified: now, changeFrequency: "weekly", priority: 0.8 },
+    ...BUYING_GUIDES.map((guide) => ({
+      url: `${baseUrl}/buying-guides/${guide.slug}`,
+      lastModified: now,
+      changeFrequency: "weekly" as const,
+      priority: 0.7,
+    })),
+    { url: `${baseUrl}/deals`, lastModified: now, changeFrequency: "daily", priority: 0.7 },
+    { url: `${baseUrl}/videos`, lastModified: now, changeFrequency: "weekly", priority: 0.6 },
+    { url: `${baseUrl}/advertise`, lastModified: now, changeFrequency: "monthly", priority: 0.5 },
+    { url: `${baseUrl}/about`, lastModified: now, changeFrequency: "monthly", priority: 0.5 },
+    { url: `${baseUrl}/contact`, lastModified: now, changeFrequency: "monthly", priority: 0.5 },
+    { url: `${baseUrl}/editorial-policy`, lastModified: now, changeFrequency: "monthly", priority: 0.3 },
+    { url: `${baseUrl}/privacy`, lastModified: now, changeFrequency: "monthly", priority: 0.3 },
+    { url: `${baseUrl}/terms`, lastModified: now, changeFrequency: "monthly", priority: 0.3 },
+    { url: `${baseUrl}/cookies`, lastModified: now, changeFrequency: "monthly", priority: 0.3 },
+    { url: `${baseUrl}/affiliate-disclosure`, lastModified: now, changeFrequency: "monthly", priority: 0.3 },
   ];
 
+  let categoryRoutes: MetadataRoute.Sitemap = [];
+  let articleRoutes: MetadataRoute.Sitemap = [];
+
   try {
-    // Dynamic category routes
-    const activeCats = await db.query.categories.findMany({ where: eq(categories.isActive, true) });
-    const categoryRoutes: MetadataRoute.Sitemap = activeCats.map((cat: any) => ({
-      url: `${BASE_URL}/${cat.slug}`,
-      lastModified: cat.updatedAt || new Date(),
-      changeFrequency: "hourly" as const,
-      priority: 0.8,
+    const [activeCats, publishedArticles] = await Promise.all([
+      db.query.categories.findMany({
+        where: eq(categories.isActive, true),
+        columns: { slug: true, updatedAt: true },
+        orderBy: [categories.sortOrder],
+      }),
+      db.query.articles.findMany({
+        where: eq(articles.status, "published"),
+        orderBy: [desc(articles.publishedAt), desc(articles.createdAt)],
+        limit: 1000,
+        columns: { slug: true, updatedAt: true, publishedAt: true },
+        with: { category: { columns: { slug: true } } },
+      }),
+    ]);
+
+    categoryRoutes = activeCats.map((cat) => ({
+      url: `${baseUrl}/${cat.slug}`,
+      lastModified: cat.updatedAt || now,
+      changeFrequency: "daily",
+      priority: 0.85,
     }));
 
-    // Dynamic article routes
-    const publishedArticles = await db.query.articles.findMany({
-      where: eq(articles.status, "published"),
-      with: { category: true },
-      columns: { slug: true, publishedAt: true, updatedAt: true, categoryId: true },
+    articleRoutes = publishedArticles.map((art) => {
+      const catSlug = art.category?.slug || "news";
+      return {
+        url: `${baseUrl}/${catSlug}/${art.slug}`,
+        lastModified: art.updatedAt || art.publishedAt || now,
+        changeFrequency: "weekly",
+        priority: 0.8,
+      };
     });
-    const articleRoutes: MetadataRoute.Sitemap = publishedArticles
-      .filter((a: any) => a.category?.slug)
-      .map((a: any) => ({
-        url: `${BASE_URL}/${a.category!.slug}/${a.slug}`,
-        lastModified: a.updatedAt || a.publishedAt || new Date(),
-        changeFrequency: "weekly" as const,
-        priority: 0.7,
-      }));
-
-    // Author routes
-    const allAuthors = await db.query.authors.findMany({
-      columns: { slug: true, updatedAt: true },
-    });
-    const authorRoutes: MetadataRoute.Sitemap = allAuthors.map((a: any) => ({
-      url: `${BASE_URL}/authors/${a.slug}`,
-      lastModified: a.updatedAt || new Date(),
-      changeFrequency: "monthly" as const,
-      priority: 0.5,
-    }));
-
-    return [...staticRoutes, ...categoryRoutes, ...articleRoutes, ...authorRoutes];
   } catch (err) {
-    console.warn("Sitemap dynamic fetch fallback:", err);
-    return staticRoutes;
+    console.error("Failed to fetch dynamic sitemap entries:", err);
   }
+
+  return [...staticRoutes, ...categoryRoutes, ...articleRoutes];
 }

@@ -7,6 +7,7 @@ import { eq, or, ilike, and, desc, isNotNull, inArray, ne, sql, lte } from "driz
 import { revalidatePath } from "next/cache";
 import { invalidateArticleCache, clearMemoryCache } from "@/lib/cache/revalidate";
 import { auth } from "@/lib/auth";
+import { uploadBase64ToVercelBlob } from "@/lib/blob";
 import { cleanAuthorName } from "@/lib/utils";
 import { ARTICLE_CARD_COLUMNS, STATIC_FALLBACK_CATEGORIES } from "@/lib/constants";
 
@@ -216,26 +217,10 @@ async function sanitizeHeroImage(image?: string | null): Promise<string | null> 
   if (!image) return null;
   if (image.startsWith("data:image/")) {
     try {
-      const { v2: cloudinary } = await import("cloudinary");
-      const cloudName = (process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME || "").trim();
-      const apiKey = (process.env.CLOUDINARY_API_KEY || "").trim();
-      const apiSecret = (process.env.CLOUDINARY_API_SECRET || "").trim();
-
-      if (cloudName && apiKey && apiSecret) {
-        cloudinary.config({
-          cloud_name: cloudName,
-          api_key: apiKey,
-          api_secret: apiSecret,
-        });
-        const res = await cloudinary.uploader.upload(image, {
-          folder: "technews_articles",
-          resource_type: "image",
-          transformation: [{ quality: "auto", fetch_format: "auto" }],
-        });
-        return res.secure_url;
-      }
+      const uploadedUrl = await uploadBase64ToVercelBlob(image, "hero");
+      if (uploadedUrl) return uploadedUrl;
     } catch (err) {
-      console.error("Failed to auto-upload base64 hero image to Cloudinary:", err);
+      console.error("Failed to auto-upload base64 hero image to Vercel Blob:", err);
     }
   }
   return image;
@@ -256,34 +241,15 @@ async function sanitizeContentHtml(html?: string | null): Promise<string | null>
 
   if (base64Images.length === 0) return html;
 
-  try {
-    const { v2: cloudinary } = await import("cloudinary");
-    const cloudName = (process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME || "").trim();
-    const apiKey = (process.env.CLOUDINARY_API_KEY || "").trim();
-    const apiSecret = (process.env.CLOUDINARY_API_SECRET || "").trim();
-
-    if (cloudName && apiKey && apiSecret) {
-      cloudinary.config({
-        cloud_name: cloudName,
-        api_key: apiKey,
-        api_secret: apiSecret,
-      });
-
-      for (const imgBase64 of base64Images) {
-        try {
-          const res = await cloudinary.uploader.upload(imgBase64, {
-            folder: "technews_articles",
-            resource_type: "image",
-            transformation: [{ quality: "auto", fetch_format: "auto" }],
-          });
-          sanitizedHtml = sanitizedHtml.replaceAll(imgBase64, res.secure_url);
-        } catch (uploadErr) {
-          console.error("Failed to upload inline content image to Cloudinary:", uploadErr);
-        }
+  for (const imgBase64 of base64Images) {
+    try {
+      const uploadedUrl = await uploadBase64ToVercelBlob(imgBase64, "inline");
+      if (uploadedUrl) {
+        sanitizedHtml = sanitizedHtml.replaceAll(imgBase64, uploadedUrl);
       }
+    } catch (uploadErr) {
+      console.error("Failed to upload inline content image to Vercel Blob:", uploadErr);
     }
-  } catch (err) {
-    console.error("Error setting up Cloudinary for content HTML images:", err);
   }
 
   return sanitizedHtml;

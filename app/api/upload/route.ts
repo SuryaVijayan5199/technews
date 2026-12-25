@@ -1,21 +1,9 @@
 import { NextResponse } from "next/server";
-import { v2 as cloudinary } from "cloudinary";
 import { auth } from "@/lib/auth";
 import { isStaff } from "@/lib/permissions";
+import { uploadBufferToVercelBlob } from "@/lib/blob";
 
 const MAX_FILE_SIZE = 500 * 1024; // 500 KB limit for input files
-
-const cloudName = (process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME || "").trim();
-const apiKey = (process.env.CLOUDINARY_API_KEY || "").trim();
-const apiSecret = (process.env.CLOUDINARY_API_SECRET || "").trim();
-
-if (cloudName && apiKey && apiSecret) {
-  cloudinary.config({
-    cloud_name: cloudName,
-    api_key: apiKey,
-    api_secret: apiSecret,
-  });
-}
 
 export async function POST(req: Request) {
   // Auth check — require staff session
@@ -27,7 +15,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Staff access required" }, { status: 403 });
   }
 
-  if (!cloudName || !apiKey || !apiSecret) {
+  if (!process.env.BLOB_READ_WRITE_TOKEN) {
     return NextResponse.json(
       { error: "Image upload is not configured. Please contact the administrator." },
       { status: 503 }
@@ -63,21 +51,18 @@ export async function POST(req: Request) {
     const bytes = await file.arrayBuffer();
     const buffer = Buffer.from(bytes);
 
-    // Upload to Cloudinary
-    const fileBase64 = `data:${file.type};base64,${buffer.toString("base64")}`;
-    const uploadResponse = await cloudinary.uploader.upload(fileBase64, {
-      folder: "technews_articles",
-      resource_type: "image",
-      transformation: [{ quality: "auto", fetch_format: "auto" }],
-    });
+    const uploaded = await uploadBufferToVercelBlob(
+      buffer,
+      file.name || "article-image",
+      file.type,
+      "technews_articles"
+    );
 
     return NextResponse.json({
-      url: uploadResponse.secure_url,
-      publicId: uploadResponse.public_id,
-      width: uploadResponse.width,
-      height: uploadResponse.height,
-      format: uploadResponse.format,
-      provider: "cloudinary",
+      url: uploaded.url,
+      publicId: uploaded.pathname,
+      format: uploaded.format,
+      provider: "vercel-blob",
     });
   } catch (error) {
     console.error("Upload error:", error);
