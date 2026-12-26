@@ -104,16 +104,62 @@ async function callMetaGraph(
   return { ok: true, data: json };
 }
 
+async function resolveMetaPageToken(
+  rawToken: string,
+  pageId?: string
+): Promise<string> {
+  if (!pageId) return rawToken;
+  try {
+    const res = await fetch(
+      `https://graph.facebook.com/${META_GRAPH_VERSION}/${pageId}?fields=access_token&access_token=${encodeURIComponent(rawToken)}`
+    );
+    const json = await res.json().catch(() => ({}));
+    if (res.ok && typeof json?.access_token === "string" && json.access_token.length > 0) {
+      return json.access_token;
+    }
+  } catch {
+    // Fall back to the configured token (e.g. if it is already a Page Access Token)
+  }
+  return rawToken;
+}
+
+async function waitForInstagramContainer(
+  creationId: string,
+  token: string,
+  maxAttempts = 8
+): Promise<{ ready: true } | { ready: false; error: string }> {
+  for (let attempt = 0; attempt < maxAttempts; attempt++) {
+    const res = await fetch(
+      `https://graph.facebook.com/${META_GRAPH_VERSION}/${creationId}?fields=status_code,status&access_token=${encodeURIComponent(token)}`
+    );
+    const json = await res.json().catch(() => ({}));
+    const code = String(json?.status_code || "").toUpperCase();
+
+    if (code === "FINISHED" || code === "PUBLISHED") {
+      return { ready: true };
+    }
+    if (code === "ERROR" || code === "EXPIRED") {
+      return {
+        ready: false,
+        error: json?.status || `Instagram media container status: ${code}`,
+      };
+    }
+
+    await new Promise((resolve) => setTimeout(resolve, 2000));
+  }
+  return { ready: false, error: "Timed out waiting for Instagram media container processing." };
+}
+
 async function postToFacebook(
   description: string,
   articleUrl: string,
   imageUrl: string | null
 ): Promise<DispatchResult> {
   const messageText = `${description}\n\n${articleUrl}`;
-  const token = process.env.META_PAGE_ACCESS_TOKEN?.trim();
+  const rawToken = process.env.META_PAGE_ACCESS_TOKEN?.trim();
   const pageId = process.env.META_FACEBOOK_PAGE_ID?.trim();
 
-  if (!token || !pageId) {
+  if (!rawToken || !pageId) {
     return {
       platform: "facebook",
       status: "skipped",
@@ -125,6 +171,7 @@ async function postToFacebook(
   }
 
   try {
+    const token = await resolveMetaPageToken(rawToken, pageId);
     const result = imageUrl
       ? await callMetaGraph(`${pageId}/photos`, {
           url: imageUrl,
@@ -171,10 +218,11 @@ async function postToInstagram(
   imageUrl: string | null
 ): Promise<DispatchResult> {
   const caption = `${description}\n\n${articleUrl}`;
-  const token = process.env.META_PAGE_ACCESS_TOKEN?.trim();
+  const rawToken = process.env.META_PAGE_ACCESS_TOKEN?.trim();
   const igUserId = process.env.META_INSTAGRAM_BUSINESS_ID?.trim();
+  const pageId = process.env.META_FACEBOOK_PAGE_ID?.trim();
 
-  if (!token || !igUserId) {
+  if (!rawToken || !igUserId) {
     return {
       platform: "instagram",
       status: "skipped",
@@ -196,6 +244,7 @@ async function postToInstagram(
   }
 
   try {
+    const token = await resolveMetaPageToken(rawToken, pageId);
     const container = await callMetaGraph(`${igUserId}/media`, {
       image_url: imageUrl,
       caption,
@@ -212,6 +261,20 @@ async function postToInstagram(
           !container.ok
             ? container.error
             : "Meta did not return a media container ID.",
+      };
+    }
+
+    const readyCheck = await waitForInstagramContainer(
+      String(container.data.id),
+      token
+    );
+    if (!readyCheck.ready) {
+      return {
+        platform: "instagram",
+        status: "failed",
+        messageText: caption,
+        imageUrl,
+        errorMessage: readyCheck.error,
       };
     }
 
