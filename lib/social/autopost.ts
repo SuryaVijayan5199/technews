@@ -1,4 +1,3 @@
-import crypto from "node:crypto";
 import { and, eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { articles, socialPosts } from "@/lib/db/schema";
@@ -20,68 +19,6 @@ interface DispatchResult {
   imageUrl: string | null;
 }
 
-function rfc3986Encode(value: string): string {
-  return encodeURIComponent(value).replace(
-    /[!'()*]/g,
-    (ch) => `%${ch.charCodeAt(0).toString(16).toUpperCase()}`
-  );
-}
-
-function truncateText(text: string, maxLen: number): string {
-  const clean = text.replace(/\s+/g, " ").trim();
-  if (clean.length <= maxLen) return clean;
-  return `${clean.slice(0, Math.max(0, maxLen - 1)).trimEnd()}…`;
-}
-
-function buildXAuthHeader(
-  method: string,
-  url: string,
-  creds: {
-    apiKey: string;
-    apiSecret: string;
-    accessToken: string;
-    accessTokenSecret: string;
-  }
-): string {
-  const oauthParams: Record<string, string> = {
-    oauth_consumer_key: creds.apiKey,
-    oauth_nonce: crypto.randomBytes(16).toString("hex"),
-    oauth_signature_method: "HMAC-SHA1",
-    oauth_timestamp: Math.floor(Date.now() / 1000).toString(),
-    oauth_token: creds.accessToken,
-    oauth_version: "1.0",
-  };
-
-  const paramString = Object.keys(oauthParams)
-    .sort()
-    .map((k) => `${rfc3986Encode(k)}=${rfc3986Encode(oauthParams[k])}`)
-    .join("&");
-
-  const baseString = [
-    method.toUpperCase(),
-    rfc3986Encode(url),
-    rfc3986Encode(paramString),
-  ].join("&");
-
-  const signingKey = `${rfc3986Encode(creds.apiSecret)}&${rfc3986Encode(
-    creds.accessTokenSecret
-  )}`;
-
-  const signature = crypto
-    .createHmac("sha1", signingKey)
-    .update(baseString)
-    .digest("base64");
-
-  oauthParams.oauth_signature = signature;
-
-  const headerValue = Object.keys(oauthParams)
-    .sort()
-    .map((k) => `${rfc3986Encode(k)}="${rfc3986Encode(oauthParams[k])}"`)
-    .join(", ");
-
-  return `OAuth ${headerValue}`;
-}
-
 async function callMetaGraph(
   path: string,
   body: Record<string, string>
@@ -97,8 +34,7 @@ async function callMetaGraph(
   );
   const json = await res.json().catch(() => ({}));
   if (!res.ok) {
-    const msg =
-      json?.error?.message || `Meta Graph API HTTP ${res.status}`;
+    const msg = json?.error?.message || `Meta Graph API HTTP ${res.status}`;
     return { ok: false, error: msg };
   }
   return { ok: true, data: json };
@@ -114,11 +50,15 @@ async function resolveMetaPageToken(
       `https://graph.facebook.com/${META_GRAPH_VERSION}/${pageId}?fields=access_token&access_token=${encodeURIComponent(rawToken)}`
     );
     const json = await res.json().catch(() => ({}));
-    if (res.ok && typeof json?.access_token === "string" && json.access_token.length > 0) {
+    if (
+      res.ok &&
+      typeof json?.access_token === "string" &&
+      json.access_token.length > 0
+    ) {
       return json.access_token;
     }
   } catch {
-    // Fall back to the configured token (e.g. if it is already a Page Access Token)
+    // Fall back to the configured token if it is already a Page Access Token
   }
   return rawToken;
 }
@@ -147,7 +87,10 @@ async function waitForInstagramContainer(
 
     await new Promise((resolve) => setTimeout(resolve, 2000));
   }
-  return { ready: false, error: "Timed out waiting for Instagram media container processing." };
+  return {
+    ready: false,
+    error: "Timed out waiting for Instagram media container processing.",
+  };
 }
 
 async function postToFacebook(
@@ -257,10 +200,9 @@ async function postToInstagram(
         status: "failed",
         messageText: caption,
         imageUrl,
-        errorMessage:
-          !container.ok
-            ? container.error
-            : "Meta did not return a media container ID.",
+        errorMessage: !container.ok
+          ? container.error
+          : "Meta did not return a media container ID.",
       };
     }
 
@@ -307,80 +249,6 @@ async function postToInstagram(
       messageText: caption,
       imageUrl,
       errorMessage: err?.message || "Unexpected Instagram API error.",
-    };
-  }
-}
-
-async function postToX(
-  description: string,
-  articleUrl: string,
-  imageUrl: string | null
-): Promise<DispatchResult> {
-  // X counts every URL as 23 characters via t.co + 1 newline character
-  const shortDesc = truncateText(description, 280 - 23 - 1);
-  const tweetText = `${shortDesc}\n${articleUrl}`;
-
-  const apiKey = process.env.X_API_KEY?.trim();
-  const apiSecret = process.env.X_API_SECRET?.trim();
-  const accessToken = process.env.X_ACCESS_TOKEN?.trim();
-  const accessTokenSecret = process.env.X_ACCESS_TOKEN_SECRET?.trim();
-
-  if (!apiKey || !apiSecret || !accessToken || !accessTokenSecret) {
-    return {
-      platform: "x",
-      status: "skipped",
-      messageText: tweetText,
-      imageUrl,
-      errorMessage:
-        "Missing X_API_KEY, X_API_SECRET, X_ACCESS_TOKEN, or X_ACCESS_TOKEN_SECRET.",
-    };
-  }
-
-  try {
-    const endpoint = "https://api.x.com/2/tweets";
-    const authHeader = buildXAuthHeader("POST", endpoint, {
-      apiKey,
-      apiSecret,
-      accessToken,
-      accessTokenSecret,
-    });
-
-    const res = await fetch(endpoint, {
-      method: "POST",
-      headers: {
-        Authorization: authHeader,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ text: tweetText }),
-    });
-
-    const json = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      const msg =
-        json?.detail || json?.title || `X API HTTP ${res.status}`;
-      return {
-        platform: "x",
-        status: "failed",
-        messageText: tweetText,
-        imageUrl,
-        errorMessage: msg,
-      };
-    }
-
-    return {
-      platform: "x",
-      status: "published",
-      messageText: tweetText,
-      imageUrl,
-      externalPostId: json?.data?.id || undefined,
-    };
-  } catch (err: any) {
-    return {
-      platform: "x",
-      status: "failed",
-      messageText: tweetText,
-      imageUrl,
-      errorMessage: err?.message || "Unexpected X API error.",
     };
   }
 }
@@ -477,10 +345,7 @@ export async function publishArticleToSocial(
       const skipped: DispatchResult = {
         platform,
         status: "skipped",
-        messageText:
-          platform === "x"
-            ? `${truncateText(description, 256)}\n${articleUrl}`
-            : `${description}\n\n${articleUrl}`,
+        messageText: `${description}\n\n${articleUrl}`,
         imageUrl,
         errorMessage:
           "Auto-post disabled. Set SOCIAL_AUTOPOST_ENABLED=true in environment variables.",
@@ -498,15 +363,11 @@ export async function publishArticleToSocial(
   }
 
   const settled = await Promise.allSettled(
-    toDispatch.map((platform) => {
-      if (platform === "facebook") {
-        return postToFacebook(description, articleUrl, imageUrl);
-      }
-      if (platform === "instagram") {
-        return postToInstagram(description, articleUrl, imageUrl);
-      }
-      return postToX(description, articleUrl, imageUrl);
-    })
+    toDispatch.map((platform) =>
+      platform === "facebook"
+        ? postToFacebook(description, articleUrl, imageUrl)
+        : postToInstagram(description, articleUrl, imageUrl)
+    )
   );
 
   for (let i = 0; i < settled.length; i++) {

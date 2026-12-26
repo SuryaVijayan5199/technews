@@ -6,7 +6,12 @@ import { socialPosts } from "@/lib/db/schema";
 import { auth } from "@/lib/auth";
 import { isStaff, canPerformAction } from "@/lib/permissions";
 import { publishArticleToSocial } from "@/lib/social/autopost";
-import type { SocialPlatform, SocialPostRecord, SocialPostStatus } from "@/lib/social/types";
+import {
+  SOCIAL_PLATFORMS,
+  type SocialPlatform,
+  type SocialPostRecord,
+  type SocialPostStatus,
+} from "@/lib/social/types";
 
 function mapRow(row: typeof socialPosts.$inferSelect): SocialPostRecord {
   return {
@@ -35,7 +40,9 @@ export async function getArticleSocialPostsAction(
     const rows = await db.query.socialPosts.findMany({
       where: eq(socialPosts.articleId, articleId),
     });
-    return rows.map(mapRow);
+    return rows
+      .filter((r) => SOCIAL_PLATFORMS.includes(r.platform as SocialPlatform))
+      .map(mapRow);
   } catch (error) {
     console.error("Failed to fetch social posts:", error);
     return [];
@@ -72,7 +79,9 @@ export async function retrySocialPostAction(
             externalPostId: first.externalPostId,
           }
         : undefined,
-      posts: updatedRows.map(mapRow),
+      posts: updatedRows
+        .filter((r) => SOCIAL_PLATFORMS.includes(r.platform as SocialPlatform))
+        .map(mapRow),
       error: first?.status !== "published" ? first?.errorMessage : undefined,
     };
   } catch (error: any) {

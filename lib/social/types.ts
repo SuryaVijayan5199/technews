@@ -1,4 +1,4 @@
-export const SOCIAL_PLATFORMS = ["facebook", "instagram", "x"] as const;
+export const SOCIAL_PLATFORMS = ["facebook", "instagram"] as const;
 
 export type SocialPlatform = (typeof SOCIAL_PLATFORMS)[number];
 
@@ -17,11 +17,6 @@ export const SOCIAL_PLATFORM_META: Record<
     label: "Instagram",
     shortLabel: "Instagram",
     hint: "Publishes uploaded cover image + SEO title + link caption",
-  },
-  x: {
-    label: "X (Twitter)",
-    shortLabel: "X",
-    hint: "Tweets SEO title + article link (shows cover image card)",
   },
 };
 
